@@ -266,6 +266,39 @@ class TestEverything(unittest.TestCase):
         area = similaritymeasures.area_between_two_curves(q, p)
         self.assertTrue(np.isclose(area, 1.0))
 
+    def test_area_vertical_interpolation(self):
+        exp = np.array([[0, 0], [0, 1], [1, 1], [1, 2],
+                        [2, 2], [2, 3], [3, 3], [3, 4]], dtype=float)
+        num = np.array([[0, 0], [0, 4], [3, 4]], dtype=float)
+        area = similaritymeasures.area_between_two_curves(exp, num)
+        area_swapped = similaritymeasures.area_between_two_curves(num, exp)
+        self.assertTrue(np.isclose(area, 6.0))
+        self.assertTrue(np.isclose(area_swapped, 6.0))
+
+    def test_area_vertical_crossing_wave(self):
+        t = np.linspace(0.0, 1.0, 17)
+        exp = np.column_stack([np.sin(2.0 * np.pi * t), t])
+        num = np.array([[0.0, 0.0], [0.0, 1.0]])
+        num_fine = np.column_stack([np.zeros(17), t])
+        area = similaritymeasures.area_between_two_curves(exp, num)
+        expected = similaritymeasures.area_between_two_curves(exp, num_fine)
+        self.assertTrue(np.isclose(area, expected))
+        area_desc = similaritymeasures.area_between_two_curves(
+            exp[::-1], num[::-1]
+        )
+        self.assertTrue(np.isclose(area_desc, expected))
+
+    def test_area_vertical_interpolation_int_input(self):
+        exp = np.array([[0, 0], [1, 0], [1, 1], [0, 1],
+                        [-1, 1], [-1, 2], [0, 2]])
+        num = np.array([[0, 0], [0, 2]])
+        area = similaritymeasures.area_between_two_curves(exp, num)
+        expected = similaritymeasures.area_between_two_curves(
+            exp.astype(float), num.astype(float)
+        )
+        self.assertTrue(np.isclose(area, 2.0))
+        self.assertTrue(np.isclose(area, expected))
+
 
 if __name__ == '__main__':
 
