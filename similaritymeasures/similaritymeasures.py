@@ -264,6 +264,8 @@ def area_between_two_curves(exp_data, num_data):
     # then you can calculate the area as
     # area = area_between_two_curves(exp_data, num_data)
 
+    exp_data = np.asarray(exp_data, dtype=float)
+    num_data = np.asarray(num_data, dtype=float)
     n_exp = len(exp_data)
     n_num = len(num_data)
 
@@ -283,22 +285,12 @@ def area_between_two_curves(exp_data, num_data):
     # linearally interpolate between these points such that the num_data
     # becomes the same length as the exp_data
     for i in range(0, n_exp-n_num):
-        a = num_data[0:n_num-1, 0]
-        b = num_data[1:n_num, 0]
         nIndex = np.argmax(arcsnum_data)
-        newX = (b[nIndex] + a[nIndex])/2.0
-        #   the interpolation model messes up if x2 < x1 so we do a quick check
-        if a[nIndex] < b[nIndex]:
-            newY = np.interp(newX, [a[nIndex], b[nIndex]],
-                             [num_data[nIndex, 1], num_data[nIndex+1, 1]])
-        else:
-            newY = np.interp(newX, [b[nIndex], a[nIndex]],
-                             [num_data[nIndex+1, 1], num_data[nIndex, 1]])
-        num_data = np.insert(num_data, nIndex+1, newX, axis=0)
-        num_data[nIndex+1, 1] = newY
+        newX = (num_data[nIndex+1, 0] + num_data[nIndex, 0])/2.0
+        newY = (num_data[nIndex+1, 1] + num_data[nIndex, 1])/2.0
+        num_data = np.insert(num_data, nIndex+1, [newX, newY], axis=0)
 
         _, arcsnum_data = get_arc_length(num_data)
-        n_num = len(num_data)
 
     # Calculate the quadrilateral area, by looping through all of the quads
     area = []
